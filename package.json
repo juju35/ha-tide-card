@@ -1,6 +1,6 @@
 {
   "name": "ha-tide-card",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A Lovelace card for Home Assistant showing the tides: a 24-hour curve, high and low waters and tidal coefficients.",
   "repository": {
     "type": "git",
