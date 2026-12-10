@@ -238,6 +238,51 @@ test("editor: the entity, the options and the manual mapping in the advanced par
   assert.ok(JSON.stringify(mini._form.schema).includes('"zoom"'));
 });
 
+test("editor: schema and labels set again once the language's translations are in", () => {
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const tables = [td.TD_I18N, td.RC_I18N];
+  const saved = tables.map((t) => ({ ...t.fr }));
+  for (const t of tables) for (const k of Object.keys(t.fr)) t.fr[k] = t.en[k];
+  const table = td.RC_I18N;
+  const fr = saved[1];
+  try {
+    const ed = new (td.customElements.get("tide-card-editor"))();
+    const config = { type: "custom:tide-card", language: "fr" };
+    const hass = mockHass();
+    ed.setConfig(config);
+    ed.hass = hass;
+    const form = ed._form;
+    const [schema, label] = [form.schema, form.computeLabel];
+    assert.equal(label({ name: "show_title" }), table.en.ed_show_title);
+    for (const [i, t] of tables.entries()) Object.assign(t.fr, saved[i]);
+    // The redraw the translations loader asks for once the file is in, with the same config.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    assert.equal(form.computeLabel({ name: "show_title" }), fr.ed_show_title);
+    // Nothing changed since: neither is set again.
+    const same = form.schema;
+    ed.hass = { ...hass };
+    assert.equal(form.schema, same);
+  } finally {
+    for (const [i, t] of tables.entries()) Object.assign(t.fr, saved[i]);
+  }
+});
+
+test("charter: no filled button, tiles with a 10 px radius", async () => {
+  for (const tag of ["tide-card", "tide-mini-card"]) {
+    const card = await make(tag, { entity: "sensor.saint_malo_now_tide" });
+    const css = card.shadowRoot.innerHTML.match(/<style>([\s\S]*?)<\/style>/)[1];
+    // Every rule that styles a button (outside of hover and the banner's frosted ones) leaves its face see-through.
+    for (const [, sel, body] of css.matchAll(/([^{}]*(?:button|\.zoom|\.btn)[^{}]*)\{([^}]*)\}/g)) {
+      if (/:hover|\.banner/.test(sel)) continue;
+      const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+      if (bg) assert.match(bg[1].trim(), /^(none|transparent)$/, `${sel.trim()} is filled: ${bg[1]}`);
+    }
+    if (tag === "tide-card") assert.match(css, /\.ex \{[^}]*border-radius: 10px/);
+  }
+});
+
 test("every language has every key of the English table", () => {
   const en = Object.keys(td.TD_I18N.en).sort();
   for (const [lang, table] of Object.entries(td.TD_I18N)) assert.deepEqual(Object.keys(table).sort(), en, lang);
