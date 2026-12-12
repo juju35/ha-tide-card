@@ -408,7 +408,7 @@ class TideCard extends RcCard {
     .note { margin-top: 6px; font-size: 11px; color: var(--secondary-text-color); }
     /* The high and low waters: calm tiles, the next one outlined. */
     .exs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-    .ex { min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 9px 10px; border-radius: 12px; box-sizing: border-box;
+    .ex { min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 9px 10px; border-radius: 10px; box-sizing: border-box;
           background: var(--secondary-background-color, rgba(127,127,127,.08)); border: 1.5px solid transparent; }
     .ex.next { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, var(--card-background-color, #fff)); }
     .el { font-size: 11.5px; font-weight: 600; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
