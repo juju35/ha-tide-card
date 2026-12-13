@@ -208,6 +208,24 @@ test("mini card: the next high water and when on one line, the coefficient as st
   assert.equal(card.getCardSize(), 1);
 });
 
+test("mini card: illustration false is plain collapsed and zoomed, true or omitted keeps the banner", async () => {
+  for (const extra of [{}, { illustration: true }]) {
+    const c = await make("tide-mini-card", { entity: "sensor.saint_malo_now_tide", ...extra });
+    assert.match(c.shadowRoot.innerHTML, /class="banner/, JSON.stringify(extra));
+  }
+  const card = await make("tide-mini-card", { entity: "sensor.saint_malo_now_tide", ...{ illustration: false } });
+  const html = card.shadowRoot.innerHTML;
+  assert.doesNotMatch(html, /class="banner/, "no banner collapsed");
+  assert.match(html, /<div class="mini">/);
+  assert.match(html, /<div class="title">Saint-Malo<\/div>/, "the banner's title");
+  assert.match(html, /<span class="st" title="Coef. 98">/);
+  card._zoomed = true;
+  card._sig = null;
+  card._render();
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /class="banner/, "no banner zoomed");
+  assert.match(card.shadowRoot.innerHTML, /HW · next/);
+});
+
 test("the Marées France data is asked for again on the refresh timer", async () => {
   const hass = mockHass();
   const card = await make("tide-card", { entity: "sensor.saint_malo_now_tide" }, hass);

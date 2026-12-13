@@ -520,7 +520,17 @@ rcRegister(TideCard, TideCardEditor, "Tide Card", "The tides of a port: the curv
 // ── Mini card ────────────────────────────────────────────────────────────────
 // The tide on two lines: the title and the coefficient (or the trend), then the next high or low water and when; the
 // zoom button opens the full card in place.
-class TideMiniCard extends rcMini(TideCard, "tide-mini-card", "") {
+class TideMiniCard extends rcMini(
+  TideCard,
+  "tide-mini-card",
+  `
+    /* illustration: false — the line under the title, written like a chip of the plain mini card. */
+    .mini .evt { all: unset; display: block; min-width: 0; max-width: 100%; box-sizing: border-box; padding: 0 5px 0 4px; font-size: 12px; font-weight: 500;
+                 line-height: 24px; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini .evt[data-id] { cursor: pointer; }
+    .mini .evt:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
+  `,
+) {
   getCardSize() {
     return this._zoomed ? super.getCardSize() : 1;
   }
@@ -539,10 +549,14 @@ class TideMiniCard extends rcMini(TideCard, "tide-mini-card", "") {
         : this._t("nothing");
     const line = `<button class="subt evt"${m?.id ? ` data-id="${rcEsc(m.id)}"` : ""} title="${rcEsc(text)}">${rcEsc(text)}</button>`;
     const c = this._config;
-    this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
+    // `illustration: false`: the plain mini card, like the full card's plain header.
+    const banner = c.illustration !== false;
+    if (banner)
+      this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
       <ha-card class="lvl-${d.level} bn${dark ? " dk" : ""}">${this._banner(d, line, status)}</ha-card>`;
+    else this._paintMini({ level: d.level, icon: TD_ICONS[m?.trend || "none"], status, chips: line, cls: dark ? " dk" : "", bindChips: false, title: d.name });
     const root = this.shadowRoot;
-    if (c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
+    if (banner && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
     for (const el of root.querySelectorAll(".evt[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
     this._fitPill();
   }
