@@ -552,8 +552,7 @@ class TideMiniCard extends rcMini(
     // `illustration: false`: the plain mini card, like the full card's plain header.
     const banner = c.illustration !== false;
     if (banner)
-      this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
-      <ha-card class="lvl-${d.level} bn${dark ? " dk" : ""}">${this._banner(d, line, status)}</ha-card>`;
+      this._fill(`lvl-${d.level} bn${dark ? " dk" : ""}`, this._banner(d, line, status));
     else this._paintMini({ level: d.level, icon: TD_ICONS[m?.trend || "none"], status, chips: line, cls: dark ? " dk" : "", bindChips: false, title: d.name });
     const root = this.shadowRoot;
     if (banner && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
