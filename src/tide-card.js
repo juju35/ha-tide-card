@@ -272,8 +272,19 @@ class TideCard extends RcCard {
       </div>`;
   }
 
-  // The status pill's place, on the banner and on the classic header (see tdPlacePill).
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
   _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = "";
+    this._fitHeight = this.offsetHeight;
+  }
+
+  // The status pill's place, on the banner and on the classic header (see tdPlacePill).
+  _measurePill() {
     for (const row of this.shadowRoot?.querySelectorAll?.(".trow") || []) {
       const banner = row.closest(".banner");
       tdPlacePill(banner || row.closest(".head"), row, banner?.querySelector(".ground"));
@@ -374,7 +385,7 @@ class TideCard extends RcCard {
     if (!id) return;
     for (const el of root.querySelectorAll(".curve, .exs") || []) {
       el.classList.add("more");
-      el.addEventListener("click", () => rcMoreInfo(this, id));
+      rcOn(el, "click", () => rcMoreInfo(this, id));
     }
   }
 
@@ -556,7 +567,7 @@ class TideMiniCard extends rcMini(
     else this._paintMini({ level: d.level, icon: TD_ICONS[m?.trend || "none"], status, chips: line, cls: dark ? " dk" : "", bindChips: false, title: d.name });
     const root = this.shadowRoot;
     if (banner && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
-    for (const el of root.querySelectorAll(".evt[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
+    for (const el of root.querySelectorAll(".evt[data-id]")) rcOn(el, "click", () => rcMoreInfo(this, el.dataset.id));
     this._fitPill();
   }
 }
