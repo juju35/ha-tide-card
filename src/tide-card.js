@@ -385,7 +385,7 @@ class TideCard extends RcCard {
     if (!id) return;
     for (const el of root.querySelectorAll(".curve, .exs") || []) {
       el.classList.add("more");
-      el.addEventListener("click", () => rcMoreInfo(this, id));
+      rcOn(el, "click", () => rcMoreInfo(this, id));
     }
   }
 
@@ -567,7 +567,7 @@ class TideMiniCard extends rcMini(
     else this._paintMini({ level: d.level, icon: TD_ICONS[m?.trend || "none"], status, chips: line, cls: dark ? " dk" : "", bindChips: false, title: d.name });
     const root = this.shadowRoot;
     if (banner && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
-    for (const el of root.querySelectorAll(".evt[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
+    for (const el of root.querySelectorAll(".evt[data-id]")) rcOn(el, "click", () => rcMoreInfo(this, el.dataset.id));
     this._fitPill();
   }
 }
