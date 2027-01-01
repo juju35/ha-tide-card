@@ -136,7 +136,7 @@ entity: sensor.saint_malo_current_tide
 | `mapping` | object | | Both, YAML only (in the editor's advanced section): `height`, `trend` (`rising` / `falling`, `flow` / `ebb`…), `next_high`, `next_high_height`, `next_low`, `next_low_height`, `coefficient` — each an entity id or `{ entity, attribute }`; used when `entity` is not a known tide sensor |
 | `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |
 | `illustration_theme` | string | `auto` | Both: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
-| `animations` | boolean | `true` | Both: the waves and the lighthouse |
+| `animations` | boolean | `true` | Both: the waves and the lighthouse. `false` stops everything that moves in this card, its transitions too |
 | `zoom` | boolean | `true` | Mini card: the zoom button |
 | `language` | string | Home Assistant's | Advanced: one of the [languages](#translations) |
 
